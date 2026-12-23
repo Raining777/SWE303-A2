@@ -1,0 +1,11 @@
+Library/
+Logs/
+Temp/
+UserSettings/
+*.license
+VuforiaConfiguration.asset*
+*.tgz
+.env
+*.pfx
+*.pem
+*.key

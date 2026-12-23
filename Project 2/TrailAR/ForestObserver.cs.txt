@@ -1,0 +1,23 @@
+using UnityEngine;
+using Vuforia;
+
+// Activate after importing the Vuforia Unity SDK, on an ARCamera with a configured license.
+public sealed class ForestObserver : MonoBehaviour
+{
+    public GameObject campPrefab;
+    [Min(0.01f)] public float widthMetres = 0.20f;
+    void Awake() { VuforiaApplication.Instance.OnVuforiaStarted += Connect; }
+    void OnDestroy() { if (VuforiaApplication.Instance != null) VuforiaApplication.Instance.OnVuforiaStarted -= Connect; }
+    void Connect()
+    {
+        var texture = Resources.Load<Texture2D>("ForestTrail");
+        if (!texture || !campPrefab) { Debug.LogError("Missing ForestTrail or TrailCamp."); return; }
+        var target = VuforiaBehaviour.Instance.ObserverFactory.CreateImageTarget(texture, widthMetres, "ForestTrail");
+        if (target == null) { Debug.LogError("Image target creation failed."); return; }
+        var model = Instantiate(campPrefab, target.transform, false);
+        model.transform.localPosition = Vector3.zero;
+        model.transform.localRotation = Quaternion.identity;
+        model.transform.localScale = Vector3.one * widthMetres;
+        target.gameObject.AddComponent<DefaultObserverEventHandler>();
+    }
+}
